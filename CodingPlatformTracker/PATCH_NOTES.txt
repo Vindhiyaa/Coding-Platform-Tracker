@@ -1,0 +1,25 @@
+Feature-complete repair — Revision + Practice Planner
+
+Fixes:
+- Planner carry-forward query is compatible with MySQL 8.4; it no longer uses DISTINCT with unrelated ORDER BY columns.
+- Added a manual title-based problem picker to Practice Planner. The database ID is carried in the form value and is never shown as something the user must type.
+- Revision creation uses a title-based dropdown and gives a success/failure notice after submitting instead of presenting a raw Tomcat error page for ordinary save failures.
+- Practice Planner actions report user-readable status messages and log technical details in Tomcat logs.
+- Completing a plan item tagged as Revision now records a revision session and next date rather than incorrectly marking the underlying problem Solved.
+- Planner focus-session problem selection now lists all of the user's saved problems, not only problems currently in the plan.
+- Added database_verify.sql to inspect required feature tables and columns.
+
+Preservation:
+- No DROP TABLE statements are included.
+- database_update.sql uses additive CREATE TABLE IF NOT EXISTS statements to add the enhanced feature tables.
+- Keep your existing MySQL database and user records. Do not rerun database.sql to try to fix runtime SQL errors; run database_update.sql against coding_platform_tracker.
+
+Important:
+- Use this entire project folder to build a new WAR. Copying only JSPs or only Java files will leave Tomcat running mixed versions.
+- Configure the local MySQL password in DBConnection.java or the CPT_DB_PASSWORD environment variable before building/deploying.
+
+
+Additional null-safety fix (2026-10-23):
+- PlannerServlet.safeNotice and RevisionServlet.allowedNotice now treat a missing notice query parameter as empty instead of passing null to Set.of(...).contains(null), which throws NullPointerException.
+- Added the same defensive validation to optional recall/mode/outcome/preference values so missing form fields do not trigger immutable-set lookup NPEs.
+- Problem form validation now safely rejects missing platform/difficulty/status values with a normal validation error.
